@@ -40,6 +40,25 @@ function formatSignedInr(amount) {
   return sign + formatInr(Math.abs(n));
 }
 
+/** USD + INR on one row: stacked on narrow viewports (iOS Safari grid overlap fix). */
+function PositionGainFxRow({ label, usd, inr, usdClassName = 'text-slate-200', inrClassName = 'text-slate-200' }) {
+  const valueCell =
+    'font-mono tabular-nums min-w-0 w-full sm:w-auto sm:text-right text-[11px] sm:text-xs leading-snug [overflow-wrap:anywhere]';
+  return (
+    <div className="flex flex-col gap-0.5 sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-x-2 sm:items-baseline">
+      <span className="text-slate-400">{label}</span>
+      <span className={`${valueCell} ${usdClassName}`}>
+        <span className="sm:hidden text-slate-500 text-[10px] uppercase tracking-wide mr-1.5">USD</span>
+        {usd}
+      </span>
+      <span className={`${valueCell} ${inrClassName}`}>
+        <span className="sm:hidden text-slate-500 text-[10px] uppercase tracking-wide mr-1.5">INR</span>
+        {inr}
+      </span>
+    </div>
+  );
+}
+
 export default function MrvlHoldingsPanel({
   open,
   onClose,
@@ -323,68 +342,62 @@ export default function MrvlHoldingsPanel({
               <div className="text-[10px] uppercase tracking-wide text-slate-500">
                 Position gain vs live (live − custom)
               </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-slate-400">Per share · USD</span>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                <span className="text-slate-400 shrink-0">Per share · USD</span>
                 <span
-                  className={`font-mono tabular-nums ${deltaTone(priceComparison.deltaUsdPerShare)}`}
+                  className={`font-mono tabular-nums min-w-0 max-w-full text-right text-[11px] leading-snug [overflow-wrap:anywhere] ${deltaTone(priceComparison.deltaUsdPerShare)}`}
                 >
                   {formatSignedUsd(priceComparison.deltaUsdPerShare)}
                 </span>
               </div>
               {priceComparison.deltaInrPerShare != null && (
-                <div className="flex justify-between gap-2">
-                  <span className="text-slate-400">Per share · INR</span>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <span className="text-slate-400 shrink-0">Per share · INR</span>
                   <span
-                    className={`font-mono tabular-nums ${deltaTone(priceComparison.deltaInrPerShare)}`}
+                    className={`font-mono tabular-nums min-w-0 max-w-full text-right text-[11px] leading-snug [overflow-wrap:anywhere] ${deltaTone(priceComparison.deltaInrPerShare)}`}
                   >
                     {formatSignedInr(priceComparison.deltaInrPerShare)}
                   </span>
                 </div>
               )}
               {priceComparison.liveUsdTotal != null && (
-                <div className="pt-2 mt-1 border-t border-slate-700/50 space-y-1.5">
-                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1 items-baseline text-[10px] text-slate-500 uppercase tracking-wide">
+                <div className="pt-2 mt-1 border-t border-slate-700/50 space-y-3 sm:space-y-1.5">
+                  <div className="hidden sm:grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-1 items-baseline text-[10px] text-slate-500 uppercase tracking-wide">
                     <span />
                     <span className="text-right">USD</span>
                     <span className="text-right">INR</span>
                   </div>
-                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1.5 items-baseline">
-                    <span className="text-slate-400">Live total</span>
-                    <span className="font-mono tabular-nums text-slate-200 text-right">
-                      {formatStockPrice(priceComparison.liveUsdTotal, 'USD')}
-                    </span>
-                    <span className="font-mono tabular-nums text-slate-200 text-right">
-                      {priceComparison.liveInrTotal != null
+                  <PositionGainFxRow
+                    label="Live total"
+                    usd={formatStockPrice(priceComparison.liveUsdTotal, 'USD')}
+                    inr={
+                      priceComparison.liveInrTotal != null
                         ? formatInr(priceComparison.liveInrTotal)
-                        : '—'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1.5 items-baseline">
-                    <span className="text-slate-400">Custom total</span>
-                    <span className="font-mono tabular-nums text-violet-200 text-right">
-                      {formatStockPrice(priceComparison.customUsdTotal, 'USD')}
-                    </span>
-                    <span className="font-mono tabular-nums text-violet-200 text-right">
-                      {priceComparison.customInrTotal != null
+                        : '—'
+                    }
+                  />
+                  <PositionGainFxRow
+                    label="Custom total"
+                    usd={formatStockPrice(priceComparison.customUsdTotal, 'USD')}
+                    inr={
+                      priceComparison.customInrTotal != null
                         ? formatInr(priceComparison.customInrTotal)
-                        : '—'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1.5 items-baseline">
-                    <span className="text-slate-400">Gain (live − custom)</span>
-                    <span
-                      className={`font-mono tabular-nums text-right ${deltaTone(priceComparison.deltaUsdTotal)}`}
-                    >
-                      {formatSignedUsd(priceComparison.deltaUsdTotal)}
-                    </span>
-                    <span
-                      className={`font-mono tabular-nums text-right ${deltaTone(priceComparison.deltaInrTotal ?? 0)}`}
-                    >
-                      {priceComparison.deltaInrTotal != null
+                        : '—'
+                    }
+                    usdClassName="text-violet-200"
+                    inrClassName="text-violet-200"
+                  />
+                  <PositionGainFxRow
+                    label="Gain (live − custom)"
+                    usd={formatSignedUsd(priceComparison.deltaUsdTotal)}
+                    inr={
+                      priceComparison.deltaInrTotal != null
                         ? formatSignedInr(priceComparison.deltaInrTotal)
-                        : '—'}
-                    </span>
-                  </div>
+                        : '—'
+                    }
+                    usdClassName={deltaTone(priceComparison.deltaUsdTotal)}
+                    inrClassName={deltaTone(priceComparison.deltaInrTotal ?? 0)}
+                  />
                 </div>
               )}
             </div>
